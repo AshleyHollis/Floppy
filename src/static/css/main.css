@@ -1099,14 +1099,6 @@
     --tw-translate-x: calc(calc(1/2 * 100%) * -1);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
-  .-translate-x-full {
-    --tw-translate-x: -100%;
-    translate: var(--tw-translate-x) var(--tw-translate-y);
-  }
-  .translate-x-0 {
-    --tw-translate-x: calc(var(--spacing) * 0);
-    translate: var(--tw-translate-x) var(--tw-translate-y);
-  }
   .translate-x-1\/2 {
     --tw-translate-x: calc(1/2 * 100%);
     translate: var(--tw-translate-x) var(--tw-translate-y);
@@ -5169,12 +5161,6 @@
       max-height: 380px;
     }
   }
-  .lg\:translate-x-0 {
-    @media (width >= 64rem) {
-      --tw-translate-x: calc(var(--spacing) * 0);
-      translate: var(--tw-translate-x) var(--tw-translate-y);
-    }
-  }
   .lg\:grid-cols-2 {
     @media (width >= 64rem) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5438,6 +5424,17 @@ html.light .theme-toggle-icon-moon {
 }
 [x-cloak] {
   display: none !important;
+}
+.app-sidebar {
+  transform: translateX(-100%);
+}
+.app-sidebar-open {
+  transform: translateX(0);
+}
+@media (min-width: 64rem) {
+  .app-sidebar {
+    transform: translateX(0);
+  }
 }
 .htmx-indicator {
   display: none;

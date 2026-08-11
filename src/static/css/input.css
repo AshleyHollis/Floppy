@@ -107,6 +107,23 @@ html.light .theme-toggle-icon-moon {
   display: none !important;
 }
 
+/* Keep the navigation drawer independent of Tailwind's registered translate
+   properties. Edge can leave the base -100% translate active even after the
+   responsive utility matches, which hides the contents while reserving space. */
+.app-sidebar {
+  transform: translateX(-100%);
+}
+
+.app-sidebar-open {
+  transform: translateX(0);
+}
+
+@media (min-width: 64rem) {
+  .app-sidebar {
+    transform: translateX(0);
+  }
+}
+
 .htmx-indicator {
   display: none;
 }

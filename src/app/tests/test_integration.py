@@ -121,6 +121,19 @@ class IntegrationTest(StaticLiveServerTestCase):
         self.context.close()
         super().tearDown()
 
+    def test_sidebar_layout_across_breakpoints(self):
+        """Keep the sidebar visible on desktop and usable as a mobile drawer."""
+        sidebar = self.page.locator(".app-sidebar")
+
+        self.page.set_viewport_size({"width": 1440, "height": 900})
+        expect(sidebar).to_be_in_viewport()
+
+        self.page.set_viewport_size({"width": 800, "height": 900})
+        expect(sidebar).not_to_be_in_viewport()
+
+        self.page.get_by_role("button", name="Toggle navigation").click()
+        expect(sidebar).to_be_in_viewport()
+
     def test_season_progress_edit(self):
         """Test the progress edit of a season."""
         self.search_and_submit("breaking bad")
