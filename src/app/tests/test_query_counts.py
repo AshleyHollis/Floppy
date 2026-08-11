@@ -9,6 +9,7 @@ Run with: python src/manage.py test app.tests.test_query_counts -v 2
 """
 
 import logging
+import os
 from datetime import UTC, datetime, timedelta
 
 from django.contrib.auth import get_user_model
@@ -280,6 +281,12 @@ class QueryCountTests(TestCase):
             response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         count = len(context.captured_queries)
+        if count > budget and os.environ.get("DUMP_QUERY_COUNT_DEBUG"):
+            import sys
+
+            print(f"\n=== DEBUG {label}: {count} queries (budget {budget}) ===", file=sys.stderr)
+            for i, q in enumerate(context.captured_queries):
+                print(f"{i + 1}. {q['sql'][:400]}", file=sys.stderr)
         self.assertLessEqual(
             count,
             budget,
