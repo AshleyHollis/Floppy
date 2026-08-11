@@ -403,6 +403,19 @@ class MediaManager(models.Manager):
             all_media = self._apply_prefetch_related(
                 all_media, media_type, list_mode=True
             )
+            import os
+
+            if os.environ.get("DUMP_QUERY_COUNT_DEBUG"):
+                import sys
+                import traceback
+
+                print(
+                    f"\n### _aggregate_duplicate_data REFETCH media_type={media_type} "
+                    f"item_ids={sorted(queried_item_ids)[:5]}... "
+                    f"dup_state_ids_match={dup_state.get('ids') == queried_item_ids if dup_state is not None else 'N/A'}",
+                    file=sys.stderr,
+                )
+                traceback.print_stack(limit=12, file=sys.stderr)
 
             # Group media by item_id
             media_by_item = {}
