@@ -286,7 +286,7 @@ class QueryCountTests(TestCase):
 
             print(f"\n=== DEBUG {label}: {count} queries (budget {budget}) ===", file=sys.stderr)
             for i, q in enumerate(context.captured_queries):
-                print(f"{i + 1}. {q['sql'][:400]}", file=sys.stderr)
+                print(f"{i + 1}. {q['sql']}", file=sys.stderr)
         self.assertLessEqual(
             count,
             budget,
