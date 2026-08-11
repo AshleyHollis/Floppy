@@ -281,7 +281,7 @@ class QueryCountTests(TestCase):
             response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         count = len(context.captured_queries)
-        if count > budget and os.environ.get("DUMP_QUERY_COUNT_DEBUG"):
+        if os.environ.get("DUMP_QUERY_COUNT_DEBUG"):
             import sys
 
             print(f"\n=== DEBUG {label}: {count} queries (budget {budget}) ===", file=sys.stderr)
