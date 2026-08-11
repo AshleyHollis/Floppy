@@ -275,11 +275,22 @@ class QueryCountTests(TestCase):
         cache.clear()
         self.client.force_login(self.user)
 
+    def _dump_queries(self, label, budget, context):
+        import os
+        import sys
+
+        if not os.environ.get("DUMP_QUERY_COUNT_DEBUG"):
+            return
+        print(f"\n=== DEBUG {label}: {len(context.captured_queries)} queries (budget {budget}) ===", file=sys.stderr)
+        for i, q in enumerate(context.captured_queries):
+            print(f"{i + 1}. {q['sql']}", file=sys.stderr)
+
     def _assert_query_budget(self, url, budget, label):
         with CaptureQueriesContext(connection) as context:
             response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         count = len(context.captured_queries)
+        self._dump_queries(label, budget, context)
         self.assertLessEqual(
             count,
             budget,
@@ -292,6 +303,7 @@ class QueryCountTests(TestCase):
             response = self.client.get(url, **request_kwargs)
         self.assertEqual(response.status_code, 200)
         count = len(context.captured_queries)
+        self._dump_queries(label, budget, context)
         self.assertLessEqual(
             count,
             budget,
