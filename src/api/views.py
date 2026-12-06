@@ -1,4 +1,5 @@
 import logging
+import re
 from http import HTTPStatus as HTTP  # noqa: N814
 
 from django.conf import settings
@@ -1084,10 +1085,33 @@ class MediaDetailView(drf_views.APIView):
             status=HTTP.NO_CONTENT,
         )
 
-    @extend_schema(parameters=[MEDIA_TYPE_PARAM])
+    @extend_schema(
+        parameters=[
+            MEDIA_TYPE_PARAM,
+            OpenApiParameter(
+                name="watch_provider_region",
+                type=str,
+                description="Include TMDB watch providers for a movie in a two-letter country code.",
+            ),
+        ]
+    )
     def get(self, request, media_type, source, media_id):
         """Retrieve details of a specific media for the authenticated user."""
         user = request.user
+        region = request.query_params.get("watch_provider_region")
+        if region is not None:
+            if (
+                media_type != MediaTypes.MOVIE.value
+                or source != Sources.TMDB.value
+                or not re.fullmatch(r"[A-Za-z]{2}", region)
+            ):
+                return Response(
+                    {
+                        "detail": "Watch providers require a TMDB movie and a two-letter country code."
+                    },
+                    status=HTTP.BAD_REQUEST,
+                )
+            region = region.upper()
 
         if not check_valid_type(media_type):
             return Response(
@@ -1185,6 +1209,11 @@ class MediaDetailView(drf_views.APIView):
             data,
             serializer_class=CompleteMediaSerializer,
         )
+        if region is not None:
+            providers = media_metadata.get("providers")
+            serialized["watch_providers"] = (
+                providers.get(region, {}) if isinstance(providers, dict) else None
+            )
         return Response(serialized, status=HTTP.OK)
 
     @extend_schema(parameters=[MEDIA_TYPE_PARAM])
