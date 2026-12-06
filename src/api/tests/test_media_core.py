@@ -943,6 +943,7 @@ class MediaCoreTests(FloppyApiTestCase):
         movie = self.items_by_type[MediaTypes.MOVIE.value][0]
         available = {"rent": [{"provider_id": 1, "provider_name": "Fictional Video"}]}
         mock_metadata.return_value["providers"] = {"AU": available, "US": {"buy": []}}
+        mock_metadata.return_value["watch_providers_complete"] = True
 
         def details(params=None):
             return self.call_api(
@@ -962,6 +963,10 @@ class MediaCoreTests(FloppyApiTestCase):
             details({"watch_provider_region": "NZ"}).json()["watch_providers"], {}
         )
         self.assertEqual(details({"watch_provider_region": "AUS"}).status_code, 400)
+        mock_metadata.return_value["watch_providers_complete"] = False
+        self.assertIsNone(
+            details({"watch_provider_region": "AU"}).json()["watch_providers"]
+        )
         mock_metadata.return_value.pop("providers")
         self.assertIsNone(
             details({"watch_provider_region": "AU"}).json()["watch_providers"]

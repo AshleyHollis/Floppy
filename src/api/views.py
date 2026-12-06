@@ -1128,11 +1128,13 @@ class MediaDetailView(drf_views.APIView):
             )
 
         try:
+            metadata_options = {"require_movie_watch_providers": True} if region else {}
             media_metadata = services.get_media_metadata(
                 media_type,
                 media_id,
                 source,
                 language=metadata_resolution.metadata_language_default(request.user),
+                **metadata_options,
             )
         except Exception as e:
             return Response(
@@ -1212,7 +1214,10 @@ class MediaDetailView(drf_views.APIView):
         if region is not None:
             providers = media_metadata.get("providers")
             serialized["watch_providers"] = (
-                providers.get(region, {}) if isinstance(providers, dict) else None
+                providers.get(region, {})
+                if media_metadata.get("watch_providers_complete")
+                and isinstance(providers, dict)
+                else None
             )
         return Response(serialized, status=HTTP.OK)
 

@@ -569,6 +569,8 @@ def get_media_metadata(
     episode_number=None,
     language=None,
     edition_id=None,
+    *,
+    require_movie_watch_providers=False,
 ):
     """Return the metadata for the selected media."""
     if media_type == MediaTypes.MUSIC.value and source == Sources.MANUAL.value:
@@ -688,7 +690,11 @@ def get_media_metadata(
                 language=language,
             )
         ),
-        MediaTypes.MOVIE.value: lambda: tmdb.movie(media_id, language),
+        MediaTypes.MOVIE.value: lambda: (
+            tmdb.movie(media_id, language, require_watch_providers=True)
+            if require_movie_watch_providers
+            else tmdb.movie(media_id, language)
+        ),
         MediaTypes.GAME.value: lambda: igdb.game(media_id),
         MediaTypes.BOOK.value: lambda: (
             hardcover.book(media_id, edition_id=edition_id)

@@ -433,6 +433,7 @@ class EpisodeSerializer(serializers.ModelSerializer):
             if item is not None
             else None,
             "tracked": tracked,
+            "air_date": instance.get("air_date"),
             "created_at": episode.created_at
             if hasattr(episode, "created_at")
             else None,

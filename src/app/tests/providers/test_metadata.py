@@ -1594,6 +1594,28 @@ class Metadata(TestCase):
         self.assertEqual(response["details"]["status"], "Released")
 
     @patch("app.providers.tmdb.services.api_request")
+    def test_movie_watch_providers_require_a_complete_provider_response(
+        self, mock_api_request
+    ):
+        cache_key = tmdb._movie_cache_key("791")
+        tmdb.cache.delete(cache_key)
+        self.addCleanup(tmdb.cache.delete, cache_key)
+        movie = {"id": 791, "title": "Fictional Film"}
+        mock_api_request.side_effect = [
+            movie,
+            {**movie, "watch/providers": {"results": {}}},
+        ]
+
+        incomplete = tmdb.movie("791")
+        self.assertFalse(incomplete["watch_providers_complete"])
+        self.assertEqual(incomplete["providers"], {})
+        complete = tmdb.movie("791", require_watch_providers=True)
+        self.assertTrue(complete["watch_providers_complete"])
+        self.assertEqual(complete["providers"], {})
+        self.assertEqual(tmdb.movie("791", require_watch_providers=True), complete)
+        self.assertEqual(mock_api_request.call_count, 2)
+
+    @patch("app.providers.tmdb.services.api_request")
     def test_movie_includes_keywords_certification_and_collection_metadata(
         self, mock_api_request
     ):
