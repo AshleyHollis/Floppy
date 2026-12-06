@@ -514,6 +514,7 @@ class MediaSeasonTests(FloppyApiTestCase):
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         check_complete_media_structure(self, payload)
+        self.assertEqual(payload["related"]["episodes"][0]["air_date"], "2004-01-12")
 
     def test_season_detail_get_invalid_media_id_returns_internal_server_error(self):
         """Season detail GET with invalid media_id should return 500."""

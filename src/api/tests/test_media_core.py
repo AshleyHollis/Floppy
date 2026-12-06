@@ -936,6 +936,43 @@ class MediaCoreTests(FloppyApiTestCase):
         }
 
     @patch("api.views.services.get_media_metadata")
+    def test_movie_detail_can_include_requested_watch_provider_region(
+        self, mock_metadata
+    ):
+        self._mock_movie_metadata(mock_metadata)
+        movie = self.items_by_type[MediaTypes.MOVIE.value][0]
+        available = {"rent": [{"provider_id": 1, "provider_name": "Fictional Video"}]}
+        mock_metadata.return_value["providers"] = {"AU": available, "US": {"buy": []}}
+        mock_metadata.return_value["watch_providers_complete"] = True
+
+        def details(params=None):
+            return self.call_api(
+                "get",
+                "api_media_detail",
+                args=(MediaTypes.MOVIE.value, movie.source, movie.media_id),
+                params=params,
+                headers=self.auth_headers,
+            )
+
+        self.assertNotIn("watch_providers", details().json())
+        self.assertEqual(
+            details({"watch_provider_region": "au"}).json()["watch_providers"],
+            available,
+        )
+        self.assertEqual(
+            details({"watch_provider_region": "NZ"}).json()["watch_providers"], {}
+        )
+        self.assertEqual(details({"watch_provider_region": "AUS"}).status_code, 400)
+        mock_metadata.return_value["watch_providers_complete"] = False
+        self.assertIsNone(
+            details({"watch_provider_region": "AU"}).json()["watch_providers"]
+        )
+        mock_metadata.return_value.pop("providers")
+        self.assertIsNone(
+            details({"watch_provider_region": "AU"}).json()["watch_providers"]
+        )
+
+    @patch("api.views.services.get_media_metadata")
     def test_media_detail_patch_accepts_string_status_label(self, mock_metadata):
         """Media PATCH should accept a human-readable status label."""
         self._mock_movie_metadata(mock_metadata)

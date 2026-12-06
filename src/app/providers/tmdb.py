@@ -447,12 +447,22 @@ def find(external_id, external_source, language=None):
     return data
 
 
-def movie(media_id, language=None):
+def movie(
+    media_id,
+    language=None,
+    *,
+    require_watch_providers=False,
+    refresh_watch_providers=False,
+):
     """Return the metadata for the selected movie from The Movie Database."""
     cache_key = _movie_cache_key(media_id, language)
     data = cache.get(cache_key)
 
-    if data is None:
+    if (
+        data is None
+        or refresh_watch_providers
+        or (require_watch_providers and not data.get("watch_providers_complete"))
+    ):
         url = f"{base_url}/movie/{media_id}"
         appends = [
             "recommendations",
@@ -508,6 +518,13 @@ def movie(media_id, language=None):
             response.get("release_dates", {})
         )
         cast = response.get("credits", {}).get("cast", [])
+        watch_providers = response.get("watch/providers")
+        watch_results = (
+            watch_providers.get("results")
+            if isinstance(watch_providers, dict)
+            else None
+        )
+        watch_providers_complete = isinstance(watch_results, dict)
         movie_details = {
             "format": "Movie",
             "release_date": get_start_date(response.get("release_date")),
@@ -556,7 +573,8 @@ def movie(media_id, language=None):
             "external_links": get_external_links(
                 response.get("external_ids", {}), media_id
             ),
-            "providers": response.get("watch/providers", {}).get("results", {}),
+            "providers": watch_results if watch_providers_complete else {},
+            "watch_providers_complete": watch_providers_complete,
         }
 
         cache.set(cache_key, data)
@@ -1897,8 +1915,7 @@ def search_person_profile(name, language=None):
         return None
 
     cache_key = (
-        f"{Sources.TMDB.value}_person_search_profile_{name}"
-        f"{_language_suffix(language)}"
+        f"{Sources.TMDB.value}_person_search_profile_{name}{_language_suffix(language)}"
     )
     cached = cache.get(cache_key)
     if cached is not None:
