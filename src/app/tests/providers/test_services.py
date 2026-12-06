@@ -506,7 +506,8 @@ class ServicesTests(TestCase):
     def test_get_media_metadata_season(self, mock_tv_with_seasons):
         """Test the get_media_metadata function for TV seasons."""
         mock_tv_with_seasons.return_value = {
-            "season/1": {"title": "Test Season"},
+            "season/1": {"title": "Test Season", "details": {"episodes": 1}},
+            "related": {"seasons": [{"season_number": 1, "episode_count": 2}]},
         }
 
         result = services.get_media_metadata(
@@ -517,6 +518,7 @@ class ServicesTests(TestCase):
         )
 
         self.assert_metadata_title_payload(result, "Test Season")
+        self.assertEqual(result["details"], {"episodes": 1, "expected_episodes": 2})
 
         mock_tv_with_seasons.assert_called_once_with("1", [1], None)
 

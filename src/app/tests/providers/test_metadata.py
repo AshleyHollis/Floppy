@@ -1604,6 +1604,7 @@ class Metadata(TestCase):
         mock_api_request.side_effect = [
             movie,
             {**movie, "watch/providers": {"results": {}}},
+            {**movie, "watch/providers": {"results": {"AU": {"rent": []}}}},
         ]
 
         incomplete = tmdb.movie("791")
@@ -1614,6 +1615,9 @@ class Metadata(TestCase):
         self.assertEqual(complete["providers"], {})
         self.assertEqual(tmdb.movie("791", require_watch_providers=True), complete)
         self.assertEqual(mock_api_request.call_count, 2)
+        refreshed = tmdb.movie("791", refresh_watch_providers=True)
+        self.assertEqual(refreshed["providers"], {"AU": {"rent": []}})
+        self.assertEqual(mock_api_request.call_count, 3)
 
     @patch("app.providers.tmdb.services.api_request")
     def test_movie_includes_keywords_certification_and_collection_metadata(

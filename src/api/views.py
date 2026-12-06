@@ -1093,6 +1093,11 @@ class MediaDetailView(drf_views.APIView):
                 type=str,
                 description="Include TMDB watch providers for a movie in a two-letter country code.",
             ),
+            OpenApiParameter(
+                name="refresh_watch_providers",
+                type=bool,
+                description="Refresh the provider result on a regional watch-provider request.",
+            ),
         ]
     )
     def get(self, request, media_type, source, media_id):
@@ -1128,7 +1133,14 @@ class MediaDetailView(drf_views.APIView):
             )
 
         try:
-            metadata_options = {"require_movie_watch_providers": True} if region else {}
+            metadata_options = {}
+            if region:
+                metadata_options = {
+                    "require_movie_watch_providers": True,
+                    "refresh_movie_watch_providers": (
+                        request.query_params.get("refresh_watch_providers") == "true"
+                    ),
+                }
             media_metadata = services.get_media_metadata(
                 media_type,
                 media_id,

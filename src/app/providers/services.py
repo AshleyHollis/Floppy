@@ -561,6 +561,24 @@ def _ensure_title_fields(metadata):
     return metadata
 
 
+def _season_with_expected_episodes(series, season, season_number):
+    summaries = (series.get("related") or {}).get("seasons") or []
+    expected = next(
+        (
+            row.get("episode_count")
+            for row in summaries
+            if str(row.get("season_number")) == str(season_number)
+        ),
+        None,
+    )
+    if isinstance(expected, int) and expected > 0:
+        season = {
+            **season,
+            "details": {**(season.get("details") or {}), "expected_episodes": expected},
+        }
+    return season
+
+
 def get_media_metadata(
     media_type,
     media_id,
@@ -571,6 +589,7 @@ def get_media_metadata(
     edition_id=None,
     *,
     require_movie_watch_providers=False,
+    refresh_movie_watch_providers=False,
 ):
     """Return the metadata for the selected media."""
     if media_type == MediaTypes.MUSIC.value and source == Sources.MANUAL.value:
@@ -615,7 +634,7 @@ def get_media_metadata(
             season_related = season_data.setdefault("related", {})
             if not season_related.get("recommendations"):
                 season_related["recommendations"] = tv_recommendations
-        return season_data
+        return _season_with_expected_episodes(seasons, season_data, season_numbers[0])
 
     def tvdb_series_metadata(routed_media_type=MediaTypes.TV.value):
         """Return TVDB series metadata for TV or grouped anime routes."""
@@ -640,7 +659,9 @@ def get_media_metadata(
                 media_id,
                 media_type=f"season {season_numbers[0]}",
             )
-        return seasons[season_key]
+        return _season_with_expected_episodes(
+            seasons, seasons[season_key], season_numbers[0]
+        )
 
     metadata_retrievers = {
         MediaTypes.ANIME.value: lambda: (
@@ -691,7 +712,12 @@ def get_media_metadata(
             )
         ),
         MediaTypes.MOVIE.value: lambda: (
-            tmdb.movie(media_id, language, require_watch_providers=True)
+            tmdb.movie(
+                media_id,
+                language,
+                require_watch_providers=True,
+                refresh_watch_providers=refresh_movie_watch_providers,
+            )
             if require_movie_watch_providers
             else tmdb.movie(media_id, language)
         ),

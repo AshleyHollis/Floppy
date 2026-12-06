@@ -447,13 +447,21 @@ def find(external_id, external_source, language=None):
     return data
 
 
-def movie(media_id, language=None, *, require_watch_providers=False):
+def movie(
+    media_id,
+    language=None,
+    *,
+    require_watch_providers=False,
+    refresh_watch_providers=False,
+):
     """Return the metadata for the selected movie from The Movie Database."""
     cache_key = _movie_cache_key(media_id, language)
     data = cache.get(cache_key)
 
-    if data is None or (
-        require_watch_providers and not data.get("watch_providers_complete")
+    if (
+        data is None
+        or refresh_watch_providers
+        or (require_watch_providers and not data.get("watch_providers_complete"))
     ):
         url = f"{base_url}/movie/{media_id}"
         appends = [
